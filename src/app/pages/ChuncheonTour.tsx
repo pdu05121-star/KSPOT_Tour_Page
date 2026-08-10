@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
 import { Link } from "react-router";
-import { ChevronLeft, MapPin, Sparkles } from "lucide-react";
+import { ChevronLeft, MapPin, Car, Sparkles } from "lucide-react";
 import LangFormModal from "@/app/components/LangFormModal";
 import BrandLogo from "@/app/components/BrandLogo";
 import { trackEvent } from "@/app/analytics";
 
-// TODO: 실제 춘천 스팟/맛집/카페 사진으로 교체 필요. 현재는 임시 placeholder 이미지 사용.
+// TODO: 실제 춘천 사진으로 교체 필요 (2026-08-04 신동윤 현장 촬영 — 공유 대기 중)
 import chuncheonPlaceholderImg from "@/assets/chuncheon/placeholder.png";
 
 // ─────────────────────────────────────────────
@@ -28,111 +28,120 @@ const HAIRLINE = TOUR_BORDER;
 
 const WARN_AMBER = "#B8893A";
 
-// 왕복 판단 — 춘천은 아직 왕복 교통시간(열차/버스)이 확정되지 않아 DRAFT 상태.
-// 실제 이동시간이 확정되면 이 값을 채우고 수원 페이지처럼 GO/CARE 판정을 계산하면 됩니다.
-const ROUND_TRIP_CONFIRMED = false;
-// 출발/귀환 허브 — 청량리역 (2026-07-26 정정: ITX-청춘은 서울역을 경유하지 않음. 정차역은 용산·옥수·왕십리·청량리·상봉·퇴계원·사릉·평내호평·마석·청평·가평·강촌·남춘천).
-// 서울역에서 출발하는 유저는 지하철로 청량리역까지 먼저 이동해야 함 — 타임테이블 첫 구간에 반영.
-// 왕복 소요시간·막차 시각은 아직 미확정.
-const HUB_STATION = "청량리역";
+// 왕복 판단 — 2026-08-04 신동윤 현장 실측 완료.
+// 출발: 용산역 08:00 (경의중앙선 → 상봉역 환승 → 경춘선 전철) → 굴봉산역 10:24
+// 귀환: 춘천역 경춘선 상봉행 20:13 (실측)
+// ⚠ 케이블카 → 춘천역 구간은 버스 실시간 정보 미표시로 택시 예외 이용 (6~7천원)
+const ROUND_TRIP_CONFIRMED = true;
+const HUB_STATION = "용산역";
 
 type SpotItem = {
   no: string; emoji: string; tag: string; title: string; subtitle: string;
-  scene: string; reality: string; coord: string; tip: string; caution: string; image: string;
+  scene: string; info: string; coord: string; latlng?: string; move?: string; tip: string; caution: string;
+  image: string; pip?: string; objectPosition?: string;
 };
 
+// 현장 확인 완료 스팟 4곳 (2026-08-04 신동윤)
 const SPOTS: SpotItem[] = [
   {
-    no: "01", emoji: "🚲", tag: "드라마 스팟", title: "남이섬 메타세쿼이아길",
-    subtitle: "겨울연가 촬영지",
-    scene: "겨울연가 배용준·최지우가 자전거를 타고 달리던 그 낭만적인 가로수길.",
-    reality: "사계절 내내 사랑받는 남이섬 대표 포토존. 겨울엔 눈꽃, 가을엔 단풍이 가로수길을 가득 채워요.",
-    coord: "춘천시 남산면 남이섬길 1 남이섬 내 메타세쿼이아길",
-    tip: "가로수 한가운데 서서 길게 뻗은 길을 따라 소실점 구도로 찍으면 드라마 장면과 똑같은 앵글이 나와요.",
-    caution: "남이섬은 배편 입장이라 마지막 배 시간을 미리 확인하고 여유 있게 이동해 주세요.",
+    no: "01", emoji: "🌿", tag: "사랑비 촬영지 · BTS RM 방문지", title: "제이드가든",
+    subtitle: "〈사랑비〉 하나 엄마의 집 · 이끼원",
+    scene: "〈사랑비〉(2012, 장근석·윤아) 하나 엄마의 집으로 나온 방문자센터. BTS RM이 개인 인스타그램에 '이러고 삽니다'라며 공개한 '이끼원'도 이 수목원 안에 있어요.",
+    info: "입장료: 11,000원 · 영업: 09:00~18:00 · 입장마감 17:00 · 연중무휴",
+    coord: "춘천시 남산면 햇골길 80",
+    latlng: "37.832995, 127.541593",
+    move: "제이드가든 → 김유정역, 자체 셔틀버스 13:30 출발 → 굴봉산역(10분) → 경춘선 전철",
+    tip: "입구 매표소에서 '티켓들고 할인받자' 안내 먼저 확인 — 이 영수증으로 강촌레일파크·삼악산케이블카에서 10~50% 추가 할인 돼요. 이탈리안 웨딩가든 수로 대칭샷 + 방문자센터 외관(사랑비·신사와 아가씨 촬영지) 순서로 돌면 효율 좋아요.",
+    caution: "입장마감 17:00 — 오후 늦게 들어가면 26개 테마원 전부 보기 어려워요. 최소 1시간 이상 여유를 두고 입장하세요.",
     image: chuncheonPlaceholderImg,
   },
   {
-    no: "02", emoji: "💜", tag: "K-POP 스팟", title: "제이드가든 (이끼원)",
-    subtitle: "BTS RM이 다녀간 수목원",
-    scene: "RM이 개인 SNS에 '이러고 삽니다'라며 공개한, 이국적인 나무들 사이로 계곡길이 흐르는 정원 '이끼원'.",
-    reality: "유럽식 테마정원 26곳으로 이루어진 사립 수목원. 남이섬과 같은 남산면에 있어 오전 코스로 이어서 돌기 좋아요. 매일 09:00~18:00 운영(입장 마감 17:00).",
-    coord: "강원특별자치도 춘천시 남산면 햇골길 80",
-    tip: "이끼원 계곡길 안쪽, 이국적인 수풀을 배경으로 서면 RM 사진과 비슷한 구도가 나와요.",
-    caution: "유료 입장(수목원 자체 요금 있음)이며, 산책로가 넓어 최소 1시간 이상 여유 있게 잡아주세요.",
+    no: "02", emoji: "🚴", tag: "로컬 체험 포인트", title: "강촌레일파크 (김유정역 레일바이크)",
+    subtitle: "국내 최장 6km 폐선로 라이딩",
+    scene: "더 이상 기차가 다니지 않는 옛 경춘선 철길을 레일바이크로 달려요. 김유정역에서 출발해 강촌역까지 편도로 연결되는 코스라, 레일바이크 타면 저절로 다음 스팟 근처까지 이동되는 구조예요.",
+    info: "2인승 40,000원 · 4인승 56,000원 · 영업: 09:00~17:30 (하절기 9회 운행) · 연중무휴",
+    coord: "춘천시 신동면 김유정로 1383",
+    latlng: "37.816938, 127.713361",
+    move: "레일바이크 종료(강촌역) → 경춘선 전철 → 춘천역 (약 10분)",
+    tip: "제이드가든 영수증 지참 시 '티켓들고 할인받자' 할인 적용 (매표소 확인). 터널 구간 진입 전 표지판과 레일바이크를 함께 담으면 레트로 감성 사진이 나와요.",
+    caution: "주말 성수기 340명×10회차 매진 잦아요 — 사전 온라인 예약 필수. 당일 현장 접수는 선착순만 가능해요.",
     image: chuncheonPlaceholderImg,
   },
   {
-    no: "03", emoji: "☂️", tag: "드라마 스팟", title: "춘천대교 & 공지천",
-    subtitle: "선재 업고 튀어 촬영지 · 강변 러닝",
-    scene: "선재와 임솔이 15년 전 묻은 타임캡슐을 열기로 약속한 뒤 다시 만나는 곳 — 우산을 든 선재가 임솔을 만나던 그 장면.",
-    reality: "강원영상위원회가 공식 확인한 실제 촬영지(2024년 1월 촬영). 의암호를 따라 이어지는 산책·러닝 코스이기도 해서, 노을 질 무렵 강물에 비치는 다리 조명이 특히 아름다워요.",
-    coord: "춘천시 근화동 공지천 산책로 일대",
-    tip: "춘천대교를 배경으로 강변 산책로를 따라 달리는 듯한 역동적인 뒷모습 컷을 찍어보세요.",
-    caution: "강변 산책로는 자전거·러너와 동선이 겹치니 사진 찍을 땐 잠시 가장자리로 비켜서 주세요.",
+    no: "03", emoji: "☂️", tag: "선재 업고 튀어 · 스물다섯 스물하나 촬영 배경", title: "근화수변문화광장숲",
+    subtitle: "춘천대교 뷰포인트 · 우산 신 포토존",
+    scene: "〈선재 업고 튀어〉(2024) 타임캡슐 약속 후 재회 장면(우산 신), 〈스물다섯 스물하나〉(2022) 배경인 춘천대교를 가장 잘 볼 수 있는 전망 포인트. 옛 뱃나루터를 정비해 만든 문화공원으로, 노을 지면 의암호 반영이 아름다워요.",
+    info: "무료 · 상시 개방 (야외)",
+    coord: "춘천시 근화동 일대",
+    latlng: "37.888613, 127.708428",
+    move: "근화수변문화광장숲 → 삼천동숯불갈비, 도보 약 15~20분 (공지천 산책로 경유)",
+    tip: "전망대에서 춘천대교를 배경으로 찍으면 드라마 장면과 비슷한 구도가 나와요. 일몰 후에는 춘천대교 분수쇼 감상 포인트이기도 해요 (분수 가동: 일몰~22:40, 매시 정각 40분간).",
+    caution: "체류 10분 정도로 짧은 스팟이에요. 저녁 약속과 케이블카 막탑승(19:00) 시간을 역산해서 이동 시간을 여유 있게 잡아주세요.",
     image: chuncheonPlaceholderImg,
   },
   {
-    no: "04", emoji: "🌿", tag: "로컬 힐링 포인트", title: "소양강 스카이워크",
-    subtitle: "유리 바닥 호수 산책",
-    scene: "수면 위 유리 바닥을 걸으며 즐기는 짜릿한 호수 산책.",
-    reality: "발밑으로 소양강이 그대로 내려다보이는 유리 다리. 짧지만 강렬한 포인트로 인기가 많아요.",
-    coord: "춘천시 근화동 소양강 스카이워크",
-    tip: "유리 바닥 위에 서서 발과 강물이 함께 나오게 아래쪽 앵글로 찍으면 스릴 넘치는 사진이 나와요.",
-    caution: "우천 시 바닥이 미끄러울 수 있어 슬리퍼보다는 운동화 착용을 추천드려요.",
-    image: chuncheonPlaceholderImg,
-  },
-  {
-    no: "05", emoji: "🚴", tag: "로컬 힐링 포인트", title: "김유정역 레일바이크",
-    subtitle: "폐선로 레트로 라이딩",
-    scene: "경춘선 옛 폐선로를 따라 페달을 밟으며 달리는 레트로 감성 라이딩.",
-    reality: "더 이상 기차가 다니지 않는 옛 철길을 레일바이크로 달리는 이색 체험. 터널 구간에서는 조명쇼도 즐길 수 있어요.",
-    coord: "춘천시 신동면 김유정역길 1 김유정역 레일바이크",
-    tip: "터널 진입 전, 옛 철길 표지판과 레일바이크를 함께 담으면 레트로한 감성 사진이 완성돼요.",
-    caution: "회차별 정원과 출발 시간이 정해져 있으니 미리 온라인 예약을 추천드려요.",
+    no: "04", emoji: "🚡", tag: "로컬 힐링 포인트", title: "삼악산 호수케이블카",
+    subtitle: "국내 최장 3.61km 호수 케이블카 · 노을 뷰",
+    scene: "의암호 수면 위 3.61km를 왕복하는 국내 최장 호수 케이블카. 편도 약 18분 동안 소양강 댐과 춘천 시내가 탁 트이게 펼쳐져요. 노을 무렵 탑승하면 온통 주황빛으로 물든 호수 전망을 볼 수 있어요.",
+    info: "대인 일반캐빈 18,000원(주중 25% 할인가) · 크리스탈캐빈 21,000원 · 영업: 09:00~20:00 · 마지막 탑승 19:00 · 매월 마지막 주 수요일 정기휴무",
+    coord: "춘천시 스포츠타운길 245",
+    latlng: "37.843681, 127.659702",
+    move: "케이블카 하부 정차장 → 춘천역, 택시 약 10분 (버스 실시간 정보 미표시 경우 있어 택시 권장)",
+    tip: "크리스탈캐빈(유리바닥)은 따로 예매 줄이 길 수 있어요 — 일반캐빈도 전망은 동일하게 좋아요. 삼악산케이블카 티켓도 '티켓들고 할인받자' 대상이니 다른 관광지 방문 시 제시하세요.",
+    caution: "매월 마지막 주 수요일 정기휴무 — 방문 날짜 확인 필수. 여름엔 캐빈 내 냉방이 없어 더울 수 있어요.",
     image: chuncheonPlaceholderImg,
   },
 ];
 
 type EatItem = {
   section: "food" | "cafe"; emoji: string; category: string; title: string;
-  coord: string; tip: string; view: string; image: string;
+  coord: string; latlng?: string; menu: string; tip: string; view: string; image: string;
 };
 
 const EATS: EatItem[] = [
   {
-    section: "food", emoji: "🍗", category: "점심 · 닭갈비", title: "원조숯불닭불고기집",
-    coord: "강원도 춘천시 낙원길 28-4",
-    tip: "주말 점심에는 웨이팅이 있으니 11시 30분 이전 방문을 추천해요.",
-    view: "레일바이크 라이딩으로 떨어진 당과 체력을 단번에 올려줄 매콤 달콤 춘천 원조 닭갈비.",
+    section: "food", emoji: "🍖", category: "저녁 · 숯불닭갈비",
+    title: "삼천동숯불갈비",
+    coord: "춘천시 스포츠타운길 443 1층",
+    menu: "숯불닭갈비 1인 15,000원 (소금·양념 선택)",
+    tip: "근처 영화·드라마 세트장 덕에 촬영 온 연예인들이 자주 들르는 로컬 맛집이라고 해요 (현장 구술, 미검증). 숯불 직화 연기와 불맛이 특징이에요.",
+    view: "케이블카 내려와서 춘천역 방향으로 이동하는 동선에 자연스럽게 걸려요. 삼악산 케이블카와 도보 약 20분 거리.",
     image: chuncheonPlaceholderImg,
   },
   {
-    section: "cafe", emoji: "☕", category: "카페 · 마무리", title: "그리고,봄",
-    coord: "춘천시 남산면 강촌구곡길 171",
-    tip: "매주 수요일은 휴무이니 방문 요일을 미리 확인해 주세요.",
-    view: "창밖으로 강촌의 자연 풍경이 펼쳐지는 뷰 맛집 카페. 하루를 마무리하기 좋은 여유로운 분위기예요.",
+    section: "cafe", emoji: "🌿", category: "브런치 카페 · 제이드가든 내",
+    title: "살롱제이드",
+    coord: "춘천시 남산면 햇골길 80 (제이드가든 정문 앞)",
+    menu: "브런치 6,000~9,000원대 · 음료",
+    tip: "제이드가든 셔틀버스가 12:00~13:30 사이엔 운행하지 않아요 — 이 시간대를 브런치 타임으로 쓰면 딱 맞아요. 셔틀버스 대신 도보 10분 거리 닭갈비 음식점으로 이동하는 것도 가능.",
+    view: "제이드가든 관람 후 정문 앞에 바로 붙어 있어요. 브런치 라스트오더 16:00 · 음료 라스트오더 17:30.",
     image: chuncheonPlaceholderImg,
   },
 ];
 
 type TimetableItem = { time: string; emoji: string; label: string; desc: string };
 
-// 참고용 제안 동선 — 왕복 교통시간이 아직 확정되지 않아 "판정"이 아닌 "참고 일정"으로만 안내합니다.
-// 청량리역 출발·도착 시각은 경춘선 ITX-청춘 대략 소요시간(약 1시간) 기준 역산한 추정치이며, 실제 시간표 확인 전까지 확정 아님.
-// 서울역 기준 방문객을 위해 서울역→청량리역 지하철 환승 구간을 첫/마지막에 명시.
+// 실측 동선 — 2026-08-04 신동윤 현장 확인.
+// 출발: 용산역 08:00 (경의중앙선 → 상봉역 환승 → 경춘선 전철) → 굴봉산역 10:24
+// 귀환: 춘천역 경춘선 상봉행 20:13 (실측). 막차는 그 이후에도 있으나 이 시간이 현장 실이용 시각.
+// ⚠ 케이블카→춘천역 구간 버스 실시간 도착정보 미표시 사례 있어 예외적 택시 이용 권장.
 const TIMETABLE: TimetableItem[] = [
-  { time: "06:50", emoji: "🚇", label: "서울역 → 청량리역", desc: "지하철 환승 (추정 약 20~30분 — 실제 경로 확인 필요)" },
-  { time: "07:30", emoji: "🚆", label: `${HUB_STATION} 출발`, desc: "경춘선 ITX-청춘 탑승 (추정 — 실제 시간표 확인 필요)" },
-  { time: "09:00", emoji: "🚲", label: "남이섬 메타세쿼이아길", desc: "인파 몰리기 전 이른 배편으로 입도해 가로수길 사진 찍기" },
-  { time: "11:00", emoji: "💜", label: "제이드가든 (이끼원)", desc: "남이섬과 같은 남산면, 이동해서 BTS RM이 다녀간 정원 산책" },
-  { time: "12:30", emoji: "🍗", label: "원조숯불닭불고기집", desc: "시내로 이동해 매콤 달콤 원조 닭갈비로 든든한 점심" },
-  { time: "14:00", emoji: "☂️", label: "춘천대교 & 공지천", desc: "선재 업고 튀어 재회 장면 포토존 + 강변 노을 산책" },
-  { time: "15:00", emoji: "🌿", label: "소양강 스카이워크", desc: "유리 바닥 위를 걸으며 호수 전망 즐기기" },
-  { time: "16:30", emoji: "🚴", label: "김유정역 레일바이크", desc: "폐선로 따라 달리는 레트로 라이딩" },
-  { time: "18:00", emoji: "☕", label: "그리고,봄", desc: "강촌 자연 풍경 보며 커피로 하루 마무리" },
-  { time: "19:30", emoji: "🏠", label: `${HUB_STATION} 도착`, desc: "귀환 (추정 — 막차 시각 확인 전, 확정 아님)" },
-  { time: "20:00", emoji: "🚇", label: "청량리역 → 서울역", desc: "지하철 환승 (추정 약 20~30분 — 실제 경로 확인 필요)" },
+  { time: "08:00", emoji: "🚇", label: `${HUB_STATION} 출발`, desc: "경의중앙선 탑승 → 상봉역 환승 → 경춘선 전철 굴봉산역 방향" },
+  { time: "10:24", emoji: "🚉", label: "굴봉산역 도착", desc: "제이드가든까지 도보 또는 인근 이동" },
+  { time: "11:00", emoji: "🌿", label: "제이드가든 입장", desc: "사랑비 방문자센터 + BTS RM 이끼원 — 입장마감 17:00" },
+  { time: "12:00", emoji: "🍽️", label: "살롱제이드 브런치", desc: "제이드가든 정문 앞 카페 — 브런치 LO 16:00 · 음료 LO 17:30" },
+  { time: "13:30", emoji: "🚌", label: "제이드가든 셔틀 출발 → 굴봉산역", desc: "셔틀버스 10분 → 굴봉산역 → 경춘선 전철 김유정역 방향" },
+  { time: "14:15", emoji: "🚉", label: "김유정역 도착", desc: "강촌레일파크 매표 — 온라인 예약 권장" },
+  { time: "14:30", emoji: "🚴", label: "레일바이크 탑승", desc: "김유정역 → 강촌역 편도 6km, 약 55분 소요" },
+  { time: "15:25", emoji: "✅", label: "레일바이크 종료 (강촌역)", desc: "강촌역 → 경춘선 탑승 → 춘천역 방향 (15:44 출발, 약 10분)" },
+  { time: "16:00", emoji: "🚉", label: "춘천역 도착", desc: "관광안내소(트래블아일랜드)에서 팜플렛 + 외국인 투어택시 정보 확인 가능" },
+  { time: "16:55", emoji: "☂️", label: "근화수변문화광장숲", desc: "춘천대교 뷰포인트 — 선재 업고 튀어·스물다섯 스물하나 포토존 (약 10분)" },
+  { time: "17:10", emoji: "🌉", label: "춘천사이로248 · 공지천", desc: "의암호 출렁다리 + 공지천 오리배 포토 산책 (약 20분)" },
+  { time: "17:35", emoji: "🍖", label: "삼천동숯불갈비 저녁", desc: "숯불닭갈비 1인 15,000원 — 주소: 스포츠타운길 443 1층" },
+  { time: "18:50", emoji: "🚡", label: "삼악산 호수케이블카 탑승", desc: "삼천동숯불갈비에서 택시 약 10분 (6~7천원). 마지막 탑승 19:00 주의" },
+  { time: "19:50", emoji: "🏁", label: "케이블카 하부 정차장 복귀", desc: "택시 → 춘천역 이동 (약 10분)" },
+  { time: "20:00", emoji: "🚉", label: "춘천역 도착", desc: "" },
+  { time: "20:13", emoji: "🚃", label: "춘천역 출발 → 상봉역 귀환", desc: "경춘선 전철 상봉행 탑승 (실측). 약 1시간 10~20분 소요." },
 ];
 
 export default function ChuncheonTour() {
@@ -168,7 +177,7 @@ export default function ChuncheonTour() {
       {/* HERO */}
       <header className="relative">
         <div className="relative aspect-[4/3] sm:aspect-[16/9] w-full overflow-hidden">
-          <img src={chuncheonPlaceholderImg} alt="춘천 남이섬 메타세쿼이아길" className="w-full h-full object-cover" />
+          <img src={chuncheonPlaceholderImg} alt="춘천 제이드가든 이끼원" className="w-full h-full object-cover" />
           <div className="absolute inset-0" style={{ background: "linear-gradient(to top, rgba(20,51,43,0.75), rgba(20,51,43,0.05) 55%)" }} />
           <div className="absolute bottom-0 left-0 right-0 px-5 sm:px-8 pb-8 sm:pb-10">
             <div className="max-w-2xl mx-auto">
@@ -176,13 +185,13 @@ export default function ChuncheonTour() {
                 className="inline-block text-[11px] font-bold tracking-[0.15em] uppercase px-3 py-1 rounded-full mb-4"
                 style={{ backgroundColor: "rgba(255,255,255,0.15)", color: "#fff", border: "1px solid rgba(255,255,255,0.35)" }}
               >
-                📍 춘천 · 남이섬 · 당일치기 코스
+                📍 춘천 · 경춘선 당일치기 코스
               </span>
               <h1
                 className="text-[28px] sm:text-[38px] leading-[1.25] font-black text-white"
-                style={{ fontFamily: "'Noto Serif KR', serif" }}
+                style={{ fontFamily: "'Noto Serif KR', serif", wordBreak: "keep-all" }}
               >
-                춘천에서 만나는<br />겨울연가·선업튀·BTS, 그리고 로컬 하루
+                〈사랑비〉 이끼 정원에서<br />BTS · 선재 · 스물다섯까지
               </h1>
             </div>
           </div>
@@ -192,7 +201,7 @@ export default function ChuncheonTour() {
       {/* INTRO */}
       <section className="max-w-2xl mx-auto px-5 sm:px-8 pt-10 sm:pt-14">
         <p className="text-sm sm:text-base font-bold mb-8" style={{ color: STAMP }}>
-          겨울연가·선업튀·BTS 성지 3곳과 로컬 힐링을 함께 즐기는 춘천 당일치기 코스
+          〈사랑비〉 · BTS · 〈선재 업고 튀어〉 · 〈스물다섯 스물하나〉, 이끼 정원부터 춘천대교까지 하루에 다 밟아요
         </p>
 
         <blockquote
@@ -210,49 +219,57 @@ export default function ChuncheonTour() {
             className="text-[15px] sm:text-lg leading-relaxed"
             style={{ fontFamily: "'Noto Serif KR', serif", color: PINE }}
           >
-            겨울연가 그 가로수길에서 시작해 BTS가 다녀간 제이드가든, 선재 업고 튀어의 춘천대교까지 — 세계적으로 잘 알려진 드라마·K팝 성지 3곳과 춘천의 로컬 힐링 스팟을 함께 도는 코스.
+            〈사랑비〉 하나 엄마의 집, BTS RM이 다녀간 이끼원, 선재가 우산을 들었던 춘천대교 — 드라마·K팝 성지 4곳과 레일바이크·케이블카까지 한 루트에 담았어요.
           </p>
         </blockquote>
 
-        {/* 왕복 판단 프레임 — 수원 페이지와 동일한 카드 구조, verdict는 DRAFT 고정 (실측 전 GO 절대 금지) */}
+        {/* 왕복 판단 프레임 */}
         <div
           className="rounded-md overflow-hidden mb-10"
           style={{ border: `1px solid ${HAIRLINE}` }}
         >
           <div className="px-4 py-3" style={{ backgroundColor: PAPER_DEEP }}>
             <div className="text-sm font-black flex items-center gap-2" style={{ color: PINE }}>
-              오늘 이 코스, 판정 확인 중이에요
+              오늘 이 코스, 시간 맞추면 돌아올 수 있어요
             </div>
             <p className="text-[11px] font-semibold mt-1" style={{ color: PINE, opacity: 0.65 }}>
-              7개 스팟 · {HUB_STATION} 출발 당일치기 (참고 제안)
+              4개 스팟 · {HUB_STATION} 출발 당일치기
             </p>
           </div>
 
-          {/* 판정 결과 — 왕복 교통시간 미확정이라 GO/CARE 대신 DRAFT + 확인 필요 항목 노출 */}
-          {!ROUND_TRIP_CONFIRMED && (
+          {ROUND_TRIP_CONFIRMED && (
             <div className="px-4 py-2.5 text-white" style={{ backgroundColor: WARN_AMBER }}>
               <div className="flex items-center justify-between">
-                <span className="text-sm font-black">◐ DRAFT</span>
-                <span className="text-[11px] font-semibold opacity-90">왕복 교통시간 확인 전이에요</span>
+                <span className="text-sm font-black">⚠️ GO WITH CARE</span>
+                <span className="text-[11px] font-semibold opacity-90">빡빡하지만 막차 여유 있어요</span>
               </div>
               <div
                 className="text-[11px] font-semibold opacity-95 mt-1.5 pt-1.5 leading-relaxed"
                 style={{ borderTop: "1px solid rgba(255,255,255,0.3)" }}
               >
-                {HUB_STATION} ↔ 춘천 왕복 교통시간과 귀환 막차 시각이 아직 확인되지 않아 GO 판정을 보여드릴 수 없어요.
+                아래 3가지 지키면 20:13 귀환열차 탈 수 있어요.
               </div>
-              <p className="text-[11px] text-white/90 mt-1.5">○ {HUB_STATION} ↔ 춘천 왕복 교통시간 확인 필요</p>
-              <p className="text-[11px] text-white/90 mt-1">○ 귀환 막차 시각 확인 필요</p>
-              <p className="text-[11px] text-white/90 mt-1">○ 스팟 운영시간·휴무 확인 필요</p>
+              <p className="text-[11px] text-white/90 mt-1.5">✓ {HUB_STATION} 08:00 출발 → 춘천역 20:13 귀환 (경춘선 실측)</p>
+              <p className="text-[11px] text-white/90 mt-1">✓ 레일바이크 사전 예약 필수 (주말 매진 잦음)</p>
+              <p className="text-[11px] text-white/90 mt-1">✓ 케이블카→춘천역 구간 택시 이용 (버스 실시간 정보 불안정)</p>
             </div>
           )}
 
-          {/* 가상 시나리오 디스클레이머 */}
+          <div
+            className="px-4 py-3 text-[12px] leading-relaxed"
+            style={{ backgroundColor: PAPER_DEEP, borderTop: `1px solid ${HAIRLINE}` }}
+          >
+            <p className="font-black" style={{ color: WARN_AMBER }}>⚠ 이 판단이 깨지는 조건</p>
+            <p style={{ color: INK, opacity: 0.85 }}>· 삼악산케이블카 마지막 탑승 19:00 — 저녁 식사 후 이동 시간 계산 필수</p>
+            <p style={{ color: INK, opacity: 0.85 }}>· 매월 마지막 주 수요일: 삼악산케이블카 정기휴무</p>
+            <p style={{ color: INK, opacity: 0.85 }}>· 살롱제이드 셔틀 공백시간(12:00~13:30) — 이 시간대는 브런치로 채움</p>
+          </div>
+
           <div
             className="px-4 py-3 text-[11px] leading-relaxed"
             style={{ backgroundColor: PAPER, borderTop: `1px solid ${HAIRLINE}`, color: INK, opacity: 0.55 }}
           >
-            위 코스는 날짜를 정하지 않은 예시 시나리오예요. 왕복 교통시간이 확정되면 정식 판정(GO/GO WITH CARE 등)으로 업데이트됩니다.
+            위 코스는 예시 시나리오예요. 가고 싶은 지역과 날짜를 알려주시면, 막차까지 딱 맞게 새로 계산해드려요.
           </div>
         </div>
       </section>
@@ -262,7 +279,7 @@ export default function ChuncheonTour() {
         <div className="flex items-center gap-3 mb-8">
           <span className="text-[11px] font-black tracking-[0.2em] uppercase" style={{ color: STAMP }}>Chapter 1</span>
           <div className="flex-1 h-px" style={{ backgroundColor: HAIRLINE }} />
-          <span className="text-[11px] font-bold" style={{ color: INK, opacity: 0.5 }}>드라마·K팝 성지 & 로컬 힐링 포인트</span>
+          <span className="text-[11px] font-bold" style={{ color: INK, opacity: 0.5 }}>드라마·K팝 성지 & 로컬 체험</span>
         </div>
 
         <div className="space-y-16 sm:space-y-20">
@@ -273,7 +290,24 @@ export default function ChuncheonTour() {
                   className="relative aspect-[4/3] overflow-hidden rounded-sm rotate-[-0.6deg]"
                   style={{ boxShadow: "0 10px 30px rgba(20,51,43,0.18)", border: `6px solid #fff` }}
                 >
-                  <img src={s.image} alt={s.title} className="w-full h-full object-cover" />
+                  <img src={s.image} alt={s.title} className="w-full h-full object-cover" style={s.objectPosition ? { objectPosition: s.objectPosition } : undefined} />
+                  {s.pip && (
+                    <div
+                      className="absolute"
+                      style={{
+                        top: 12, right: 12,
+                        borderRadius: 6,
+                        border: "1.5px solid #fff",
+                        overflow: "hidden",
+                        width: "42%",
+                        zIndex: 10,
+                      }}
+                    >
+                      <div className="aspect-[16/9]">
+                        <img src={s.pip} alt="" className="w-full h-full object-cover" />
+                      </div>
+                    </div>
+                  )}
                 </div>
                 <div
                   className="absolute -top-4 -left-3 sm:-left-5 w-16 h-16 rounded-full flex flex-col items-center justify-center rotate-[-8deg]"
@@ -299,15 +333,18 @@ export default function ChuncheonTour() {
               >
                 "{s.scene}"
               </p>
-              <p className="text-[13px] leading-relaxed mb-5" style={{ color: INK, opacity: 0.75 }}>
-                {s.reality}
-              </p>
 
               <div className="space-y-3 text-[13px] leading-relaxed">
                 <div className="flex items-start gap-2.5">
                   <MapPin size={15} className="mt-0.5 shrink-0" style={{ color: STAMP }} />
                   <span><b className="font-bold">시크릿 좌표.</b> {s.coord}</span>
                 </div>
+                {s.move && (
+                  <div className="flex items-start gap-2.5">
+                    <Car size={15} className="mt-0.5 shrink-0" style={{ color: STAMP }} />
+                    <span><b className="font-bold">이동.</b> {s.move}</span>
+                  </div>
+                )}
                 <div
                   className="flex items-start gap-2.5 p-4 rounded-md mt-4"
                   style={{ backgroundColor: PAPER_DEEP }}
@@ -316,6 +353,9 @@ export default function ChuncheonTour() {
                   <div>
                     <p className="font-bold mb-1" style={{ color: PINE }}>에디터 시크릿 꿀팁</p>
                     <p className="mb-1.5">{s.tip}</p>
+                    <p className="mb-1.5 text-[12px]" style={{ opacity: 0.7 }}>
+                      <b className="font-bold" style={{ opacity: 1 }}>운영정보.</b> {s.info}
+                    </p>
                     <p style={{ opacity: 0.75 }}>⚠️ {s.caution}</p>
                   </div>
                 </div>
@@ -347,8 +387,9 @@ export default function ChuncheonTour() {
             </h4>
             <div className="space-y-2 text-[13px] leading-relaxed">
               <p><b className="font-bold">📍</b> {e.coord}</p>
-              <p style={{ opacity: 0.8 }}>{e.view}</p>
+              <p><b className="font-bold">추천 메뉴.</b> {e.menu}</p>
               <p style={{ opacity: 0.8 }}><b className="font-bold" style={{ opacity: 1 }}>꿀팁.</b> {e.tip}</p>
+              <p style={{ opacity: 0.8 }}>{e.view}</p>
             </div>
           </div>
         ))}
@@ -376,8 +417,9 @@ export default function ChuncheonTour() {
             </h4>
             <div className="space-y-2 text-[13px] leading-relaxed">
               <p><b className="font-bold">📍</b> {e.coord}</p>
-              <p style={{ opacity: 0.8 }}>{e.view}</p>
+              <p><b className="font-bold">추천 메뉴.</b> {e.menu}</p>
               <p style={{ opacity: 0.8 }}><b className="font-bold" style={{ opacity: 1 }}>꿀팁.</b> {e.tip}</p>
+              <p style={{ opacity: 0.8 }}>{e.view}</p>
             </div>
           </div>
         ))}
@@ -388,10 +430,10 @@ export default function ChuncheonTour() {
         <div className="flex items-center gap-3 mb-8">
           <span className="text-[11px] font-black tracking-[0.2em] uppercase" style={{ color: STAMP }}>Chapter 4</span>
           <div className="flex-1 h-px" style={{ backgroundColor: HAIRLINE }} />
-          <span className="text-[11px] font-bold" style={{ color: INK, opacity: 0.5 }}>한눈에 보는 참고 동선</span>
+          <span className="text-[11px] font-bold" style={{ color: INK, opacity: 0.5 }}>한눈에 보는 실측 동선</span>
         </div>
         <p className="text-[11px] mb-6" style={{ color: INK, opacity: 0.55 }}>
-          ※ 왕복 교통시간이 아직 확정되지 않아, 아래 시간은 참고용 제안 동선입니다. 실제 왕복 판정은 이동시간 확정 후 업데이트됩니다.
+          ※ 2026-08-04 현장 실측 기준 동선입니다. 날씨·현장 상황에 따라 조정될 수 있어요.
         </p>
 
         <div className="relative pl-7">
@@ -407,7 +449,7 @@ export default function ChuncheonTour() {
                   <span className="text-sm font-black tabular-nums" style={{ color: STAMP, fontFamily: "'Noto Serif KR', serif" }}>{tt.time}</span>
                   <span className="text-base font-bold" style={{ color: PINE }}>{tt.emoji} {tt.label}</span>
                 </div>
-                <p className="text-[13px] mt-1" style={{ opacity: 0.75 }}>{tt.desc}</p>
+                {tt.desc && <p className="text-[13px] mt-1" style={{ opacity: 0.75 }}>{tt.desc}</p>}
               </div>
             ))}
           </div>

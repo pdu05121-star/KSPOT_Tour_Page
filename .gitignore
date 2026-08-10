@@ -1,3 +1,7 @@
 node_modules/
 .vercel
 .env*
+
+.DS_Store
+KSPOT_carousel_*/
+temp_cardnews/

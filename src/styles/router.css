@@ -162,7 +162,7 @@
 .router-action-panel{display:flex;flex-direction:column;gap:10px}
 .router-action-main,.router-action-secondary{
   display:flex;align-items:center;gap:12px;border-radius:12px;padding:14px 16px;
-  text-decoration:none;font-family:inherit;
+  text-decoration:none;font-family:inherit;text-align:left;cursor:pointer;width:100%;border:none;
   box-shadow:0 2px 8px rgba(20,16,12,.08);
   transition:transform .12s ease,box-shadow .12s ease;
 }

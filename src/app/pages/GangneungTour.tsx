@@ -6,7 +6,7 @@ import LangFormModal from "@/app/components/LangFormModal";
 import BrandLogo from "@/app/components/BrandLogo";
 import { trackEvent } from "@/app/analytics";
 
-import gangneungHeroImg from "@/assets/gangneung/경포해수욕장.jpg";
+import gangneungHeroImg from "@/assets/gangneung/gyeongpo-beach.jpg";
 import spotBtsImg from "@/assets/gangneung/spot_bts.jpg";
 import spotBtsPip from "@/assets/gangneung/spot_bts_pip.png";
 import spotDokkaebIImg from "@/assets/gangneung/spot_dokkaebi.png";
