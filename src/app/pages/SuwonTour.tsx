@@ -14,11 +14,11 @@ import suwonFortressWallImg from "@/assets/suwon/suwon_fortress_wall.png";
 import nammanTongdakImg from "@/assets/suwon/namman_tongdak.jpg";
 import jeongjiyoungStoreImg from "@/assets/suwon/jeongjiyoung_store.png";
 import haengridangilImg from "@/assets/suwon/haengnidan.webp";
-import monteDPipImg from "@/assets/suwon/montede-pip.png";
-import hwahongmunPipImg from "@/assets/suwon/hwahongmun-pip.png";
-import bangwhasuryujeongPipImg from "@/assets/suwon/banghwa-pip.png";
-import muralPipImg from "@/assets/suwon/mural-pip.png";
-import haengridangilPipImg from "@/assets/suwon/haengnidan-pip.png";
+import monteDPipImg from "@/assets/suwon/montede.png";
+import hwahongmunPipImg from "@/assets/suwon/hwahongmun_v2.webp";
+import bangwhasuryujeongPipImg from "@/assets/suwon/banghwa.webp";
+import muralPipImg from "@/assets/suwon/mural-village.png";
+import haengridangilPipImg from "@/assets/suwon/haengnidan.webp";
 
 // ─────────────────────────────────────────────
 // 디자인 토큰 — "KSPOT 여행일기" 서브 브랜드 전용 팔레트

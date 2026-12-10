@@ -291,7 +291,7 @@ export default function ChuncheonTour() {
                   style={{ boxShadow: "0 10px 30px rgba(20,51,43,0.18)", border: `6px solid #fff` }}
                 >
                   <img src={s.image} alt={s.title} className="w-full h-full object-cover" style={s.objectPosition ? { objectPosition: s.objectPosition } : undefined} />
-                  {s.pip && (
+                  {false && s.pip && (
                     <div
                       className="absolute"
                       style={{

@@ -331,7 +331,7 @@ export default function JeonjuTour() {
                     style={{ boxShadow: "0 10px 30px rgba(20,51,43,0.18)", border: `6px solid #fff` }}
                   >
                     <img src={base.image} alt={s.title} className="w-full h-full object-cover" style={base.objectPosition ? { objectPosition: base.objectPosition } : undefined} />
-                    {base.pip && (
+                    {false && base.pip && (
                       <div
                         className="absolute"
                         style={{ top: 12, right: 12, borderRadius: 6, border: "1.5px solid #fff", overflow: "hidden", width: "42%", zIndex: 10 }}
